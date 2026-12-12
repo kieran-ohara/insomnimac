@@ -1,4 +1,8 @@
-# insomnimac
+<p align="center">
+  <img src="assets/Insomnimac.png" alt="insomnimac app icon" width="160">
+</p>
+
+<h1 align="center">insomnimac</h1>
 
 A small listener that keeps a Mac awake when asked, and lets it sleep again
 when told.
