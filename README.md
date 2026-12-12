@@ -50,18 +50,3 @@ Everything the iPad sends travels over Tailscale.
   directly, the way `caffeinate` does.
 - **A user-level background service**, started at login. Holding a Mac awake
   needs no administrator rights.
-
-## What it leaves to others
-
-insomnimac can only hear a request while the Mac is awake. Waking a sleeping
-Mac takes a Wake-on-LAN packet from a device that stays awake on the same
-local network, such as the router. That device, and the way the iPad reaches
-it, are set up outside this project. The Mac needs "Wake for network access"
-turned on.
-
-## Open questions
-
-- How long a hold lasts by default.
-- Whether to report the current hold and when it ends.
-- Whether being on the tailnet is enough, or a request also carries a secret.
-- How the service is installed and updated.
