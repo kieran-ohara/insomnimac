@@ -31,13 +31,13 @@ otherwise runs tests in parallel, across suites as well as within them.
 
 ## Phase 1: Setup
 
-**Purpose**: A Swift package that builds and runs an empty test suite.
+**Purpose**: A Swift package that builds.
 
-- [ ] T001 Create `Package.swift` for Swift tools 6.2, platform macOS 15 or later, with a library target `InsomnimacCore` (`Sources/InsomnimacCore/`), an executable target `insomnimac` (`Sources/insomnimac/main.swift`) depending on it, and a test target `InsomnimacCoreTests` (`Tests/InsomnimacCoreTests/`) depending on it. No package dependencies. `main.swift` starts empty apart from what is needed to compile.
+- [ ] T001 Create `Package.swift` for Swift tools 6.2, platform macOS 15 or later, with an executable target `insomnimac` (`Sources/insomnimac/main.swift`, empty) and no package dependencies. The library and test targets are added with their first files (T004), since SwiftPM warns about a target with no sources and `swift test` fails with no tests.
 - [ ] T002 [P] Create `Makefile` with a default `build` target running `swift build -c release` and a `test` target running `swift test`
 - [ ] T003 [P] Create `.gitignore` ignoring `.build/` and `.swiftpm/`
 
-**Checkpoint**: `make` and `make test` succeed.
+**Checkpoint**: `make` succeeds.
 
 ---
 
@@ -49,7 +49,7 @@ otherwise runs tests in parallel, across suites as well as within them.
 
 ### Tests for User Story 1
 
-- [ ] T004 [US1] Create `Tests/InsomnimacCoreTests/PowerAssertionTests.swift` holding the serialized parent suite (see Tests above). In `Tests/InsomnimacCoreTests/SleepHoldTests.swift`, as a suite nested in it, test that `SleepHold(limit: 60).hold(now:)` returns `now` plus 60 seconds and leaves this process holding exactly one `PreventUserIdleSystemSleep` assertion with `TimeoutSeconds` 60 and `TimeoutAction` `TimeoutActionRelease`, read back with `IOPMCopyAssertionsByProcess` for this process's pid and `IOPMAssertionCopyProperties`. Also assert this process declared remote user activity, by finding its user-activity assertion in the same `IOPMCopyAssertionsByProcess` result. Release the hold at the end of the test.
+- [ ] T004 [US1] Add to `Package.swift` a library target `InsomnimacCore` (`Sources/InsomnimacCore/`) and a test target `InsomnimacCoreTests` (`Tests/InsomnimacCoreTests/`) depending on it; the library gets its first file in T006, so the test fails to compile until then. Create `Tests/InsomnimacCoreTests/PowerAssertionTests.swift` holding the serialized parent suite (see Tests above). In `Tests/InsomnimacCoreTests/SleepHoldTests.swift`, as a suite nested in it, test that `SleepHold(limit: 60).hold(now:)` returns `now` plus 60 seconds and leaves this process holding exactly one `PreventUserIdleSystemSleep` assertion with `TimeoutSeconds` 60 and `TimeoutAction` `TimeoutActionRelease`, read back with `IOPMCopyAssertionsByProcess` for this process's pid and `IOPMAssertionCopyProperties`. Also assert this process declared remote user activity, by finding its user-activity assertion in the same `IOPMCopyAssertionsByProcess` result. Release the hold at the end of the test.
 - [ ] T005 [US1] In the same file, test that a second `hold(now:)` 10 seconds after the first returns the later end time and still leaves exactly one `PreventUserIdleSystemSleep` assertion for this process, with a different assertion ID from the first.
 
 ### Implementation for User Story 1
@@ -66,7 +66,7 @@ otherwise runs tests in parallel, across suites as well as within them.
   - Each connection: close without reply when the peer is outside `100.64.0.0/10` and `fd7a:115c:a1e0::/48`. Otherwise read until the end of the headers, at most 8 KB and 5 seconds, else close without reply. Route `POST /hold` to `SleepHold.hold(now:)` and reply `Held until HH:mm` in the Mac's local time, with ` tomorrow` when the end is on the next local day. Other paths get 404; `/hold` with another method gets 405. Every reply carries the contract's headers and then closes.
   - Expose the bound port for tests that ask for an ephemeral one.
   - Make T007 and T008 pass.
-- [ ] T010 [US1] Wire `Sources/insomnimac/main.swift`: a `SleepHold(limit: 8 * 60 * 60)` handed to `TailnetListener(port: 8463, bindAddress: TailnetListener.tailscaleAddress)`, started, then `dispatchMain()`
+- [ ] T010 [US1] Make the `insomnimac` target depend on `InsomnimacCore` in `Package.swift`, and wire `Sources/insomnimac/main.swift`: a `SleepHold(limit: 8 * 60 * 60)` handed to `TailnetListener(port: 8463, bindAddress: TailnetListener.tailscaleAddress)`, started, then `dispatchMain()`
 
 **Checkpoint**: The Independent Test above passes from the iPad.
 
