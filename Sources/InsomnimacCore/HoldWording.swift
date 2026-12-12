@@ -3,6 +3,11 @@ import Foundation
 enum HoldWording {
     static let noHold = "No hold"
     static let released = "Released"
+    static let holdStarted = "Hold started"
+    static let holdRenewed = "Hold renewed"
+    static let holdReleased = "Hold released"
+    static let holdRanOut = "Hold ran out"
+    static let sleepsWhenIdle = "The Mac sleeps when idle"
 
     static func heldUntil(_ endsAt: Date, now: Date) -> String {
         let formatter = DateFormatter()

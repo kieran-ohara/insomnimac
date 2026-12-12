@@ -16,14 +16,15 @@ let activity = ProcessInfo.processInfo.beginActivity(
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-let (watch, statusItem) = MainActor.assumeIsolated {
+let (watch, statusItem, notifier) = MainActor.assumeIsolated {
     let watch = HoldWatch(sleepHold: sleepHold)
     let statusItem = HoldStatusItem(
         statusItem: NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength),
         sleepHold: sleepHold,
         watch: watch
     )
-    return (watch, statusItem)
+    let notifier = HoldNotifier(watch: watch, notifications: MacNotifications())
+    return (watch, statusItem, notifier)
 }
 listener.start()
 app.run()
