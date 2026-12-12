@@ -109,17 +109,22 @@ cost of the NIO dependency tree for two routes); `NWListener` (see above).
 
 ## Reaching only the tailnet
 
-**Decision**: Bind the listener to the Mac's Tailscale IPv4 address, found by
-looking through the Mac's network interfaces for an address in Tailscale's
-range, `100.64.0.0/10`. Also refuse, by closing without a reply, any
+**Decision**: Bind the listener to the Mac's Tailscale IPv4 address and to
+the Tailscale interface itself (`IP_BOUND_IF`). The address is found by
+looking through the Mac's network interfaces for the one carrying an address
+in Tailscale's IPv6 range, `fd7a:115c:a1e0::/48`, and taking its address in
+`100.64.0.0/10`. Also refuse, by closing without a reply, any
 connection whose remote address is outside Tailscale's IPv4 range,
 `100.64.0.0/10`. Only an IPv4 socket is bound, so no IPv6 peer can connect.
 
 **Rationale**: Binding to the Tailscale address keeps the listener off the
 local network's address and off the internet. It is not enough on its own:
 macOS uses the weak host model, so a packet arriving on the Ethernet port
-addressed to the Tailscale address is accepted. Checking the peer's address
-closes that gap. A device on the local network that gives itself a
+addressed to the Tailscale address is accepted. Binding to the interface
+refuses such a packet, and checking the peer's address is a second line.
+`100.64.0.0/10` alone does not identify Tailscale: it is the carrier-grade
+NAT range, which other interfaces can use, so the interface is picked out by
+its Tailscale IPv6 address instead. A device on the local network that gives itself a
 `100.64.0.0/10` address still cannot complete a connection, because the Mac
 routes its reply into Tailscale, not back out of the Ethernet port.
 
@@ -129,10 +134,16 @@ because the Tailscale CLI on macOS refuses to run for users outside the
 rights.
 
 Tailscale may not be up yet when the listener starts at login, and its
-interface can go away and come back. Until an address is found, the listener
-checks again every few seconds. When the listener fails, it finds the address
-and binds again, keeping any hold in force, so a Tailscale blip during remote
-work does not let the Mac sleep.
+interface or address can change while it runs. Every 5 seconds the listener
+looks up the Tailscale address again and, when it differs from the one it is
+bound to (or the listener has stopped after an accept error), binds afresh.
+A hold in force is untouched, so a Tailscale blip during remote work does not
+let the Mac sleep.
+
+A client that hangs up before its reply is written would raise `SIGPIPE` on
+the write, which stops the process and with it the hold; accepted sockets set
+`SO_NOSIGPIPE`, and all socket I/O is non-blocking so one slow client cannot
+hold up the queue every connection shares.
 
 Only the IPv4 address is bound. A Shortcut addressing the Mac by its MagicDNS
 name may try IPv6 first and then fall back to IPv4.

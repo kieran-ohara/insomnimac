@@ -20,19 +20,24 @@ public final class SleepHold: Sendable {
         self.limit = limit
     }
 
-    public func hold(now: Date) -> Date {
+    public struct Refused: Error {}
+
+    public func hold(now: Date) throws -> Date {
         let endsAt = now.addingTimeInterval(limit)
-        state.withLock { state in
+        try state.withLock { state in
             // An idle-sleep assertion has no effect in dark wake, which is
             // where a Wake-on-LAN packet leaves the Mac; declaring user
             // activity first brings it to full wake.
-            IOPMAssertionDeclareUserActivity(
+            let activity = IOPMAssertionDeclareUserActivity(
                 "insomnimac remote use" as CFString,
                 kIOPMUserActiveRemote,
                 &state.userActivity
             )
+            guard activity == kIOReturnSuccess, let assertion = takeIdleSleepAssertion() else {
+                throw Refused()
+            }
             let previous = state.held?.assertion
-            state.held = Held(assertion: takeIdleSleepAssertion(), endsAt: endsAt)
+            state.held = Held(assertion: assertion, endsAt: endsAt)
             if let previous {
                 // Fails harmlessly when power management has already
                 // released it at its timeout.
@@ -42,7 +47,7 @@ public final class SleepHold: Sendable {
         return endsAt
     }
 
-    private func takeIdleSleepAssertion() -> IOPMAssertionID {
+    private func takeIdleSleepAssertion() -> IOPMAssertionID? {
         let properties: [String: Any] = [
             kIOPMAssertionTypeKey: kIOPMAssertPreventUserIdleSystemSleep,
             kIOPMAssertionNameKey: "insomnimac hold",
@@ -50,7 +55,9 @@ public final class SleepHold: Sendable {
             kIOPMAssertionTimeoutActionKey: kIOPMAssertionTimeoutActionRelease,
         ]
         var assertion: IOPMAssertionID = 0
-        IOPMAssertionCreateWithProperties(properties as CFDictionary, &assertion)
+        guard IOPMAssertionCreateWithProperties(properties as CFDictionary, &assertion) == kIOReturnSuccess else {
+            return nil
+        }
         return assertion
     }
 }

@@ -4,12 +4,12 @@ import Testing
 
 extension PowerAssertionTests {
     @Suite struct SleepHoldTests {
-        @Test func holdKeepsTheMacFromIdleSleepUntilTheLimitAndDeclaresRemoteActivity() {
+        @Test func holdKeepsTheMacFromIdleSleepUntilTheLimitAndDeclaresRemoteActivity() throws {
             releaseEveryAssertionHeldByThisProcess()
             defer { releaseEveryAssertionHeldByThisProcess() }
             let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-            let endsAt = SleepHold(limit: 60).hold(now: now)
+            let endsAt = try SleepHold(limit: 60).hold(now: now)
 
             #expect(endsAt == Date(timeIntervalSince1970: 1_800_000_060))
             let held = assertionsHeldByThisProcess()
@@ -20,14 +20,14 @@ extension PowerAssertionTests {
             #expect(held.contains { $0.type == "UserIsActive" })
         }
 
-        @Test func aSecondHoldMovesTheEndAndReplacesTheAssertion() {
+        @Test func aSecondHoldMovesTheEndAndReplacesTheAssertion() throws {
             releaseEveryAssertionHeldByThisProcess()
             defer { releaseEveryAssertionHeldByThisProcess() }
             let sleepHold = SleepHold(limit: 60)
-            _ = sleepHold.hold(now: Date(timeIntervalSince1970: 1_800_000_000))
+            _ = try sleepHold.hold(now: Date(timeIntervalSince1970: 1_800_000_000))
             let first = assertionsHeldByThisProcess().filter { $0.type == "PreventUserIdleSystemSleep" }
 
-            let endsAt = sleepHold.hold(now: Date(timeIntervalSince1970: 1_800_000_010))
+            let endsAt = try sleepHold.hold(now: Date(timeIntervalSince1970: 1_800_000_010))
 
             #expect(endsAt == Date(timeIntervalSince1970: 1_800_000_070))
             let second = assertionsHeldByThisProcess().filter { $0.type == "PreventUserIdleSystemSleep" }
