@@ -26,6 +26,53 @@ extension PowerAssertionTests {
             withExtendedLifetime(item) {}
         }
 
+        @Test func clickingTheIconShowsWhenTheHoldEnds() async throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let sleepHold = SleepHold(limit: 60)
+            let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            defer { NSStatusBar.system.removeStatusItem(statusItem) }
+            let item = HoldStatusItem(statusItem: statusItem, sleepHold: sleepHold)
+            #expect(statusItem.menu?.items.count == 1)
+            #expect(statusItem.menu?.items.first?.isEnabled == false)
+            #expect(menuLine(of: statusItem) == "No hold")
+
+            _ = try sleepHold.hold(now: Date())
+            #expect(try await becomesTrue(within: .seconds(2)) {
+                menuLine(of: statusItem)?.wholeMatch(of: /Held until \d\d:\d\d( tomorrow)?/) != nil
+            })
+            let first = menuLine(of: statusItem)
+
+            _ = try sleepHold.hold(now: Date().addingTimeInterval(120))
+            #expect(try await becomesTrue(within: .seconds(2)) {
+                menuLine(of: statusItem) != first
+                    && menuLine(of: statusItem)?.wholeMatch(of: /Held until \d\d:\d\d( tomorrow)?/) != nil
+            })
+
+            _ = sleepHold.release()
+            #expect(try await becomesTrue(within: .seconds(2)) { menuLine(of: statusItem) == "No hold" })
+            withExtendedLifetime(item) {}
+        }
+
+        @Test func openingTheMenuShowsTheHoldAsItIsNow() throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let sleepHold = SleepHold(limit: 60)
+            let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            defer { NSStatusBar.system.removeStatusItem(statusItem) }
+            let item = HoldStatusItem(statusItem: statusItem, sleepHold: sleepHold)
+            let menu = try #require(statusItem.menu)
+
+            _ = try sleepHold.hold(now: Date())
+            menu.delegate?.menuWillOpen?(menu)
+            #expect(menuLine(of: statusItem)?.wholeMatch(of: /Held until \d\d:\d\d( tomorrow)?/) != nil)
+
+            _ = sleepHold.release()
+            menu.delegate?.menuWillOpen?(menu)
+            #expect(menuLine(of: statusItem) == "No hold")
+            withExtendedLifetime(item) {}
+        }
+
         @Test func theIconTurnsOffWhenAForgottenHoldEnds() async throws {
             releaseEveryAssertionHeldByThisProcess()
             defer { releaseEveryAssertionHeldByThisProcess() }
@@ -45,6 +92,23 @@ extension PowerAssertionTests {
 @MainActor
 private func icon(of statusItem: NSStatusItem) -> String? {
     statusItem.button?.image?.accessibilityDescription
+}
+
+@MainActor
+private func menuLine(of statusItem: NSStatusItem) -> String? {
+    statusItem.menu?.items.first?.title
+}
+
+@MainActor
+private func becomesTrue(within limit: Duration, _ condition: () -> Bool) async throws -> Bool {
+    let deadline = ContinuousClock.now + limit
+    while ContinuousClock.now < deadline {
+        if condition() {
+            return true
+        }
+        try await Task.sleep(for: .milliseconds(50))
+    }
+    return condition()
 }
 
 @MainActor

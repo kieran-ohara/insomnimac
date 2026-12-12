@@ -119,21 +119,13 @@ public final class TailnetListener: Sendable {
             return Self.response(405, "Method Not Allowed")
         }
         if path == "/release" {
-            return Self.response(200, "OK", body: sleepHold.release() ? "Released" : "No hold")
+            return Self.response(200, "OK", body: sleepHold.release() ? HoldWording.released : HoldWording.noHold)
         }
         let now = Date()
         guard let endsAt = try? sleepHold.hold(now: now) else {
             return Self.response(500, "Internal Server Error", body: "Could not hold")
         }
-        return Self.response(200, "OK", body: "Held until \(Self.describe(endsAt, from: now))")
-    }
-
-    private static func describe(_ endsAt: Date, from now: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "HH:mm"
-        let time = formatter.string(from: endsAt)
-        return Calendar.current.isDate(endsAt, inSameDayAs: now) ? time : "\(time) tomorrow"
+        return Self.response(200, "OK", body: HoldWording.heldUntil(endsAt, now: now))
     }
 
     private static func response(_ status: Int, _ reason: String, body: String = "") -> Data {

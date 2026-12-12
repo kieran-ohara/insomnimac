@@ -56,12 +56,12 @@ or foundational phase.
 
 ### Tests for User Story 2
 
-- [ ] T006 [US2] Move the `Held until HH:mm[ tomorrow]` wording out of `Sources/InsomnimacCore/TailnetListener.swift` into an internal `func heldUntilWording(_ endsAt: Date, now: Date) -> String` in `Sources/InsomnimacCore/HeldUntil.swift`, called by the listener. The existing listener tests cover it and must still pass; no new test.
-- [ ] T007 [US2] In `Tests/InsomnimacCoreTests/HoldStatusItemTests.swift`, test the item's menu: its single item is disabled and reads `No hold` with no hold; within 2 seconds of `hold(now: Date())` it matches `/Held until \d\d:\d\d( tomorrow)?/`; within 2 seconds of `release()` it reads `No hold` again.
+- [x] T006 [US2] Move the `Held until HH:mm[ tomorrow]`, `No hold` and `Released` wording out of `Sources/InsomnimacCore/TailnetListener.swift` into an internal `enum HoldWording` in `Sources/InsomnimacCore/HoldWording.swift`, used by the listener and by `HoldStatusItem`. The existing listener tests cover it and must still pass; no new test.
+- [x] T007 [US2] In `Tests/InsomnimacCoreTests/HoldStatusItemTests.swift`, test the item's menu: it has one disabled item reading `No hold` with no hold; within 2 seconds of `hold(now: Date())` it matches `/Held until \d\d:\d\d( tomorrow)?/`; within 2 seconds of a renewal two minutes later it shows a different time in the same form; within 2 seconds of `release()` it reads `No hold` again.
 
 ### Implementation for User Story 2
 
-- [ ] T008 [US2] In `Sources/InsomnimacCore/HoldStatusItem.swift`, give the item a menu with one disabled item whose title the timer sets from `heldUntil()` with `heldUntilWording`, or `No hold`, updating whenever the end time changes (so a renewal shows its new time). Make T007 pass.
+- [x] T008 [US2] In `Sources/InsomnimacCore/HoldStatusItem.swift`, give the item a menu with one disabled item (`autoenablesItems` off) whose title the timer sets from `heldUntil()` with `HoldWording`, updating whenever the end time changes, so a renewal shows its new time. As the menu's delegate it also works the title out afresh in `menuWillOpen`, so an open menu is never behind the timer and ` tomorrow` does not outlive midnight; a test opens the menu straight after a hold and a release. Make T007 pass.
 
 **Checkpoint**: `make test` passes; clicking the icon shows the same time the iPad was told.
 

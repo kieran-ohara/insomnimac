@@ -28,7 +28,7 @@ flowchart LR
   Icon --> MenuBar[macOS menu bar]
 ```
 
-- **`SleepHold`** keeps the end time of the hold again, and gains
+- **`SleepHold`** keeps the end time of the hold, for display only, and gains
   `heldUntil() -> Date?`: the end time while the hold's assertion exists,
   `nil` otherwise. `release()` uses the same assertion check it already has.
 - **The `Held until …` wording** moves out of `TailnetListener` into one
@@ -52,7 +52,7 @@ flowchart TB
   subgraph After
     mainA[main.swift: NSApplication run loop] --> LA[TailnetListener] --> SA[SleepHold]
     mainA --> I[HoldStatusItem] --> SA
-    LA --> W[Held-until wording]
+    LA --> W[HoldWording]
     I --> W
   end
 ```
@@ -84,10 +84,10 @@ specs/002-hold-status-icon/
 Sources/
 ├── InsomnimacCore/
 │   ├── SleepHold.swift          # + heldUntil()
-│   ├── HeldUntil.swift          # the "Held until …" wording, moved from TailnetListener
+│   ├── HoldWording.swift        # the reply and menu wording, moved from TailnetListener
 │   ├── HoldStatusItem.swift     # new
 │   ├── TailnetAddress.swift
-│   └── TailnetListener.swift    # uses HeldUntil.swift
+│   └── TailnetListener.swift    # uses HoldWording.swift
 └── insomnimac/
     └── main.swift               # NSApplication run loop
 Tests/
