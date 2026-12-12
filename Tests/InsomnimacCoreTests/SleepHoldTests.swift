@@ -55,6 +55,24 @@ extension PowerAssertionTests {
             #expect(sleepHold.release() == false)
         }
 
+        @Test func aForgottenHoldEndsByItselfAndReleaseThenFindsNone() async throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let sleepHold = SleepHold(limit: 2)
+            _ = try sleepHold.hold(now: Date())
+
+            var idleSleepHeld = true
+            for _ in 0..<50 where idleSleepHeld {
+                try await Task.sleep(for: .milliseconds(100))
+                idleSleepHeld = assertionsHeldByThisProcess().contains { $0.type == "PreventUserIdleSystemSleep" }
+            }
+            let wasHeld = sleepHold.release()
+
+            #expect(!idleSleepHeld)
+            #expect(!wasHeld)
+            #expect(assertionsHeldByThisProcess().isEmpty)
+        }
+
         @Test func aSecondReleaseFindsNoHold() throws {
             releaseEveryAssertionHeldByThisProcess()
             defer { releaseEveryAssertionHeldByThisProcess() }

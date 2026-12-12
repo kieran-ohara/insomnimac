@@ -101,11 +101,11 @@ otherwise runs tests in parallel, across suites as well as within them.
 
 ### Tests for User Story 3
 
-- [ ] T015 [US3] In `Tests/InsomnimacCoreTests/SleepHoldTests.swift`, test that after `SleepHold(limit: 2).hold(now:)` and a 4-second wait, this process holds no `PreventUserIdleSystemSleep` assertion (power management released it) and `release()` returns `false`
+- [x] T015 [US3] In `Tests/InsomnimacCoreTests/SleepHoldTests.swift`, test that after `SleepHold(limit: 2).hold(now: Date())` this process's `PreventUserIdleSystemSleep` assertion disappears within 5 seconds (power management released it), then that `release()` returns `false` and leaves this process holding no assertions, the declared user activity included.
 
 ### Implementation for User Story 3
 
-- [ ] T016 [US3] In `Sources/InsomnimacCore/SleepHold.swift`, treat a hold as in force only while its end time is in the future, so `release()` returns `false` once it has passed. Make T015 pass.
+- [x] T016 [US3] In `Sources/InsomnimacCore/SleepHold.swift`, treat a hold as in force only while its assertion still exists (`IOPMAssertionCopyProperties`), checked before anything is released, so `release()` returns `false` once power management has ended it, while still releasing the declared user activity and clearing the stored hold. The end time is not stored. Make T015 pass.
 
 **Checkpoint**: All three stories pass `make test`.
 

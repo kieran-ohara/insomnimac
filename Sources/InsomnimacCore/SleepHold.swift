@@ -3,13 +3,8 @@ import IOKit.pwr_mgt
 import Synchronization
 
 public final class SleepHold: Sendable {
-    private struct Held {
-        var assertion: IOPMAssertionID
-        var endsAt: Date
-    }
-
     private struct State {
-        var held: Held?
+        var held: IOPMAssertionID?
         var userActivity: IOPMAssertionID = 0
     }
 
@@ -23,7 +18,6 @@ public final class SleepHold: Sendable {
     public struct Refused: Error {}
 
     public func hold(now: Date) throws -> Date {
-        let endsAt = now.addingTimeInterval(limit)
         try state.withLock { state in
             // An idle-sleep assertion has no effect in dark wake, which is
             // where a Wake-on-LAN packet leaves the Mac; declaring user
@@ -36,15 +30,15 @@ public final class SleepHold: Sendable {
             guard activity == kIOReturnSuccess, let assertion = takeIdleSleepAssertion() else {
                 throw Refused()
             }
-            let previous = state.held?.assertion
-            state.held = Held(assertion: assertion, endsAt: endsAt)
+            let previous = state.held
+            state.held = assertion
             if let previous {
                 // Fails harmlessly when power management has already
                 // released it at its timeout.
                 IOPMAssertionRelease(previous)
             }
         }
-        return endsAt
+        return now.addingTimeInterval(limit)
     }
 
     public func release() -> Bool {
@@ -52,13 +46,16 @@ public final class SleepHold: Sendable {
             guard let held = state.held else {
                 return false
             }
-            IOPMAssertionRelease(held.assertion)
+            // Power management ends the assertion on elapsed time, so whether
+            // it still exists, not the wall clock, says if the hold is in force.
+            let wasInForce = IOPMAssertionCopyProperties(held) != nil
+            IOPMAssertionRelease(held)
             // Left in place, the declared activity keeps the Mac awake until
             // the display-sleep time runs out.
             IOPMAssertionRelease(state.userActivity)
             state.held = nil
             state.userActivity = 0
-            return true
+            return wasInForce
         }
     }
 
