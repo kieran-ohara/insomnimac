@@ -116,7 +116,7 @@ otherwise runs tests in parallel, across suites as well as within them.
 **Purpose**: The listener starts by itself when the user logs in (FR-005, User Story 1 scenario 3), and the README describes what was built.
 
 - [x] T017 [P] Create `launchd/insomnimac.plist`: a launch agent with label `insomnimac`, `ProgramArguments` giving the binary's absolute path as `/Users/USERNAME/.local/bin/insomnimac` and `StandardErrorPath` as `/Users/USERNAME/Library/Logs/insomnimac.log` (launchd does not expand `~`), `RunAtLoad` and `KeepAlive` true
-- [x] T018 [P] Update `README.md`: give the hold's 8-hour limit, and add how to build, put the binary and `launchd/insomnimac.plist` in place with `USERNAME` filled in, load it with `launchctl bootstrap gui/$(id -u)`, update it, and set up the two Shortcuts per quickstart.md
+- [x] T018 [P] Give the hold's 8-hour limit in the Design section of `README.md`, which ends at Design. In `docs/setup.md`, say how to build, create `~/.local/bin`, `~/Library/LaunchAgents` and `~/Library/Logs`, put the binary and `launchd/insomnimac.plist` in place with its two paths set under `$HOME` by `plutil -replace`, load it with `launchctl bootstrap gui/$(id -u)`, update it, and set up the two Shortcuts per quickstart.md
 - [ ] T019 Check the Mac mini per quickstart.md: the application firewall and Local Network prompts, and the power log showing `DarkWake` due to `Enet.MagicPacket` then `DarkWake to FullWake` after a hold. Record anything that contradicts research.md in research.md.
 
 ---
