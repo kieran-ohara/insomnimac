@@ -49,12 +49,18 @@ public final class SleepHold: Sendable {
         return endsAt
     }
 
-    public func heldUntil() -> Date? {
+    public enum Status: Equatable, Sendable {
+        case off
+        case on(until: Date)
+        case ranOut
+    }
+
+    public func status() -> Status {
         state.withLock { state in
-            guard let held = state.held, Self.exists(held.assertion) else {
-                return nil
+            guard let held = state.held else {
+                return .off
             }
-            return held.endsAt
+            return Self.exists(held.assertion) ? .on(until: held.endsAt) : .ranOut
         }
     }
 

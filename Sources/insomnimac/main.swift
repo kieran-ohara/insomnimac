@@ -7,8 +7,6 @@ let listener = TailnetListener(
     port: 8463,
     bindAddress: TailnetAddress.current
 )
-listener.start()
-
 // Without a declared activity App Nap may slow a process with no window;
 // this kind still lets the Mac sleep when idle.
 let activity = ProcessInfo.processInfo.beginActivity(
@@ -18,10 +16,14 @@ let activity = ProcessInfo.processInfo.beginActivity(
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-let statusItem = MainActor.assumeIsolated {
-    HoldStatusItem(
+let (watch, statusItem) = MainActor.assumeIsolated {
+    let watch = HoldWatch(sleepHold: sleepHold)
+    let statusItem = HoldStatusItem(
         statusItem: NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength),
-        sleepHold: sleepHold
+        sleepHold: sleepHold,
+        watch: watch
     )
+    return (watch, statusItem)
 }
+listener.start()
 app.run()

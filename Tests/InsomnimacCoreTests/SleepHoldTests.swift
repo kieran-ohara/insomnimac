@@ -73,23 +73,23 @@ extension PowerAssertionTests {
             #expect(assertionsHeldByThisProcess().isEmpty)
         }
 
-        @Test func heldUntilIsTheEndOfTheHoldInForce() throws {
+        @Test func statusFollowsAHoldItsRenewalAndItsRelease() throws {
             releaseEveryAssertionHeldByThisProcess()
             defer { releaseEveryAssertionHeldByThisProcess() }
             let sleepHold = SleepHold(limit: 60)
-            #expect(sleepHold.heldUntil() == nil)
+            #expect(sleepHold.status() == .off)
 
             _ = try sleepHold.hold(now: Date(timeIntervalSince1970: 1_800_000_000))
-            #expect(sleepHold.heldUntil() == Date(timeIntervalSince1970: 1_800_000_060))
+            #expect(sleepHold.status() == .on(until: Date(timeIntervalSince1970: 1_800_000_060)))
 
             _ = try sleepHold.hold(now: Date(timeIntervalSince1970: 1_800_000_030))
-            #expect(sleepHold.heldUntil() == Date(timeIntervalSince1970: 1_800_000_090))
+            #expect(sleepHold.status() == .on(until: Date(timeIntervalSince1970: 1_800_000_090)))
 
             _ = sleepHold.release()
-            #expect(sleepHold.heldUntil() == nil)
+            #expect(sleepHold.status() == .off)
         }
 
-        @Test func heldUntilIsNothingOnceAForgottenHoldHasEnded() async throws {
+        @Test func aForgottenHoldRunsOutUntilItIsReleased() async throws {
             releaseEveryAssertionHeldByThisProcess()
             defer { releaseEveryAssertionHeldByThisProcess() }
             let sleepHold = SleepHold(limit: 2)
@@ -102,7 +102,9 @@ extension PowerAssertionTests {
             }
 
             #expect(!idleSleepHeld)
-            #expect(sleepHold.heldUntil() == nil)
+            #expect(sleepHold.status() == .ranOut)
+            _ = sleepHold.release()
+            #expect(sleepHold.status() == .off)
         }
 
         @Test func aSecondReleaseFindsNoHold() throws {

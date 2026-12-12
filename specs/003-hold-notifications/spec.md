@@ -63,9 +63,11 @@ hold again.
 
 ### Edge Cases
 
-- Several changes within about a second count as one: a hold and its release
-  give no notification, a release followed by a new hold reads as a
-  renewal, and two renewals give one notification with the later time.
+- Changes within about a second of each other may merge: a hold and its
+  release may give no notification, a release followed by a new hold may
+  read as a renewal, and two renewals may give one notification with the
+  later time. Whether they merge depends on where they fall against the
+  once-a-second check.
 
 ## Requirements *(mandatory)*
 
