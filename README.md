@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/Insomnimac.png" alt="insomnimac app icon" width="160">
+  <img src="assets/Insomnimac-Owl.png" alt="insomnimac owl app icon" width="160">
 </p>
 
 <h1 align="center">insomnimac</h1>

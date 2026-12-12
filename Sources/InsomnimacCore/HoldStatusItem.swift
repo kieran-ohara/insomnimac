@@ -39,12 +39,10 @@ public final class HoldStatusItem: NSObject, NSMenuDelegate {
 
     private func show(_ status: SleepHold.Status) {
         line.title = Self.wording(status)
-        let image = if case .on = status {
-            NSImage(systemSymbolName: "cup.and.heat.waves.fill", accessibilityDescription: "Hold on")
+        statusItem.button?.image = if case .on = status {
+            OwlStatusImage.awake
         } else {
-            NSImage(systemSymbolName: "moon.zzz", accessibilityDescription: HoldWording.noHold)
+            OwlStatusImage.asleep
         }
-        image?.isTemplate = true
-        statusItem.button?.image = image
     }
 }
