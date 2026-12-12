@@ -3,32 +3,33 @@
 The Mac needs Tailscale running and, to be woken remotely, "Wake for network
 access" turned on.
 
-Build the binary:
+Build the app:
 
 ```sh
 make
 ```
 
-Put it in place, then install the launch agent with its paths pointing into
-your home folder:
+Install the app in your Applications folder and configure the launch agent:
 
 ```sh
-mkdir -p ~/.local/bin ~/Library/LaunchAgents ~/Library/Logs
-cp .build/release/insomnimac ~/.local/bin/
+mkdir -p ~/Applications ~/Library/LaunchAgents ~/Library/Logs
+ditto .build/Insomnimac.app ~/Applications/Insomnimac.app
 cp launchd/me.kieranohara.insomnimac.plist ~/Library/LaunchAgents/
-plutil -replace ProgramArguments.0 -string "$HOME/.local/bin/insomnimac" ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
+plutil -replace ProgramArguments.0 -string "$HOME/Applications/Insomnimac.app/Contents/MacOS/insomnimac" ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
 plutil -replace StandardErrorPath -string "$HOME/Library/Logs/insomnimac.log" ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
 ```
 
-It now starts at every login. To update it, build again, stop it, copy the
-binary in place and start it again. Copying over the binary while it runs can
-get the running copy killed for an invalid code signature.
+It now starts at every login. To update it, stop the running agent before
+replacing the app, then start it again. The path update also migrates an
+existing launch agent that pointed to the standalone binary.
 
 ```sh
 make
 launchctl bootout gui/$(id -u)/me.kieranohara.insomnimac
-cp .build/release/insomnimac ~/.local/bin/
+mkdir -p ~/Applications
+ditto .build/Insomnimac.app ~/Applications/Insomnimac.app
+plutil -replace ProgramArguments.0 -string "$HOME/Applications/Insomnimac.app/Contents/MacOS/insomnimac" ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
 ```
 

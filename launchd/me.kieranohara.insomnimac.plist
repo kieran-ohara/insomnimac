@@ -6,7 +6,7 @@
 	<string>me.kieranohara.insomnimac</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Users/USERNAME/.local/bin/insomnimac</string>
+		<string>/Users/USERNAME/Applications/Insomnimac.app/Contents/MacOS/insomnimac</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
