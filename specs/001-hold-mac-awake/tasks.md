@@ -10,7 +10,8 @@ description: "Task list for holding a Mac awake on request"
 
 **Tests**: Written first, test-driven. Each test task is run and seen to fail
 before the implementation task after it. Tests use Swift Testing
-(`import Testing`) and run with `swift test`. They take real power assertions
+(`import Testing`, from the `swift-testing` package; research.md "Testing")
+and run with `swift test`. They take real power assertions
 and open real connections; nothing is mocked. Listener tests that expect a
 request to be accepted bind to the development Mac's own Tailscale address,
 so they need Tailscale running.
@@ -33,9 +34,9 @@ otherwise runs tests in parallel, across suites as well as within them.
 
 **Purpose**: A Swift package that builds.
 
-- [ ] T001 Create `Package.swift` for Swift tools 6.2, platform macOS 15 or later, with an executable target `insomnimac` (`Sources/insomnimac/main.swift`, empty) and no package dependencies. The library and test targets are added with their first files (T004), since SwiftPM warns about a target with no sources and `swift test` fails with no tests.
-- [ ] T002 [P] Create `Makefile` with a default `build` target running `swift build -c release` and a `test` target running `swift test`
-- [ ] T003 [P] Create `.gitignore` ignoring `.build/` and `.swiftpm/`
+- [x] T001 Create `Package.swift` for Swift tools 6.2, platform macOS 15 or later, with an executable target `insomnimac` (`Sources/insomnimac/main.swift`, empty) and no package dependencies. The library and test targets are added with their first files (T004), since SwiftPM warns about a target with no sources and `swift test` fails with no tests.
+- [x] T002 [P] Create `Makefile` with a default `build` target running `swift build -c release` and a `test` target running `swift test`
+- [x] T003 [P] Create `.gitignore` ignoring `.build/` and `.swiftpm/`
 
 **Checkpoint**: `make` succeeds.
 
@@ -49,24 +50,24 @@ otherwise runs tests in parallel, across suites as well as within them.
 
 ### Tests for User Story 1
 
-- [ ] T004 [US1] Add to `Package.swift` a library target `InsomnimacCore` (`Sources/InsomnimacCore/`) and a test target `InsomnimacCoreTests` (`Tests/InsomnimacCoreTests/`) depending on it; the library gets its first file in T006, so the test fails to compile until then. Create `Tests/InsomnimacCoreTests/PowerAssertionTests.swift` holding the serialized parent suite (see Tests above). In `Tests/InsomnimacCoreTests/SleepHoldTests.swift`, as a suite nested in it, test that `SleepHold(limit: 60).hold(now:)` returns `now` plus 60 seconds and leaves this process holding exactly one `PreventUserIdleSystemSleep` assertion with `TimeoutSeconds` 60 and `TimeoutAction` `TimeoutActionRelease`, read back with `IOPMCopyAssertionsByProcess` for this process's pid and `IOPMAssertionCopyProperties`. Also assert this process declared remote user activity, by finding its user-activity assertion in the same `IOPMCopyAssertionsByProcess` result. Release the hold at the end of the test.
-- [ ] T005 [US1] In the same file, test that a second `hold(now:)` 10 seconds after the first returns the later end time and still leaves exactly one `PreventUserIdleSystemSleep` assertion for this process, with a different assertion ID from the first.
+- [x] T004 [US1] Add to `Package.swift` a library target `InsomnimacCore` (`Sources/InsomnimacCore/`) and a test target `InsomnimacCoreTests` (`Tests/InsomnimacCoreTests/`) depending on it; the library gets its first file in T006, so the test fails to compile until then. Create `Tests/InsomnimacCoreTests/PowerAssertionTests.swift` holding the serialized parent suite (see Tests above). In `Tests/InsomnimacCoreTests/SleepHoldTests.swift`, as a suite nested in it, test that `SleepHold(limit: 60).hold(now:)` returns `now` plus 60 seconds and leaves this process holding exactly one `PreventUserIdleSystemSleep` assertion with `TimeoutSeconds` 60 and `TimeoutAction` `TimeoutActionRelease`, read back with `IOPMCopyAssertionsByProcess` for this process's pid and `IOPMAssertionCopyProperties`. Also assert this process declared remote user activity, by finding its user-activity assertion in the same `IOPMCopyAssertionsByProcess` result. Release the hold at the end of the test.
+- [x] T005 [US1] In the same file, test that a second `hold(now:)` 10 seconds after the first returns the later end time and still leaves exactly one `PreventUserIdleSystemSleep` assertion for this process, with a different assertion ID from the first.
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] Implement `SleepHold` in `Sources/InsomnimacCore/SleepHold.swift` per research.md "Holding the Mac awake": `init(limit: TimeInterval)`; `hold(now: Date) -> Date` calls `IOPMAssertionDeclareUserActivity` with `kIOPMUserActiveRemote`, then `IOPMAssertionCreateWithProperties` with type `kIOPMAssertPreventUserIdleSystemSleep`, name `insomnimac hold`, `kIOPMAssertionTimeoutKey` set to the limit and `kIOPMAssertionTimeoutActionKey` set to `kIOPMAssertionTimeoutActionRelease`, then releases the previous assertion if any, ignoring the error from one power management already timed out. Keeps the assertion ID and end time privately. IOKit stays private to this file. Make T004 and T005 pass.
-- [ ] T007 [US1] In `Tests/InsomnimacCoreTests/TailnetListenerTests.swift`, as a suite nested in `PowerAssertionTests`, test against a `TailnetListener` bound to the development Mac's Tailscale address (from `TailnetListener.tailscaleAddress()`) on an ephemeral port, with a `SleepHold(limit: 60)`:
+- [x] T006 [US1] Implement `SleepHold` in `Sources/InsomnimacCore/SleepHold.swift` per research.md "Holding the Mac awake": `init(limit: TimeInterval)`; `hold(now: Date) -> Date` calls `IOPMAssertionDeclareUserActivity` with `kIOPMUserActiveRemote`, then `IOPMAssertionCreateWithProperties` with type `kIOPMAssertPreventUserIdleSystemSleep`, name `insomnimac hold`, `kIOPMAssertionTimeoutKey` set to the limit and `kIOPMAssertionTimeoutActionKey` set to `kIOPMAssertionTimeoutActionRelease`, then releases the previous assertion if any, ignoring the error from one power management already timed out. Keeps the assertion ID and end time privately. IOKit stays private to this file. Make T004 and T005 pass.
+- [x] T007 [US1] In `Tests/InsomnimacCoreTests/TailnetListenerTests.swift`, as a suite nested in `PowerAssertionTests`, test against a `TailnetListener` bound to the development Mac's Tailscale address (from `TailnetListener.tailscaleAddress()`) on an ephemeral port, with a `SleepHold(limit: 60)`:
   - `POST /hold` replies 200, `Content-Type: text/plain; charset=utf-8`, `Connection: close`, with a body starting `Held until ` followed by `HH:mm`, and the process then holds a `PreventUserIdleSystemSleep` assertion.
   - With `SleepHold(limit: 86400)`, the body ends ` tomorrow`.
   - `GET /hold` replies 405, `POST /elsewhere` replies 404, and neither takes an assertion.
-- [ ] T008 [US1] In the same file, test that a `TailnetListener` bound to `127.0.0.1` closes a connection from `127.0.0.1` without a reply and takes no assertion, because the peer is outside Tailscale's ranges.
-- [ ] T009 [US1] Implement `TailnetListener` in `Sources/InsomnimacCore/TailnetListener.swift` per research.md "Listening for requests" and "Reaching only the tailnet" and contracts/http.md:
+- [x] T008 [US1] In the same file, test that a `TailnetListener` bound to `127.0.0.1` closes a connection from `127.0.0.1` without a reply and takes no assertion, because the peer is outside Tailscale's ranges.
+- [x] T009 [US1] Implement `TailnetListener` in `Sources/InsomnimacCore/TailnetListener.swift` per research.md "Listening for requests" and "Reaching only the tailnet" and contracts/http.md:
   - `init(sleepHold:port:bindAddress:)`, where `bindAddress` is a `() -> IPv4Address?` called each time it binds. A `static func tailscaleAddress() -> IPv4Address?` finds the first interface address in `100.64.0.0/10` with `getifaddrs`.
-  - `start()` binds an `NWListener` with `requiredLocalEndpoint` set to that address and the port. While no address is found it tries again every 5 seconds; when the listener fails it binds again, leaving the hold untouched.
-  - Each connection: close without reply when the peer is outside `100.64.0.0/10` and `fd7a:115c:a1e0::/48`. Otherwise read until the end of the headers, at most 8 KB and 5 seconds, else close without reply. Route `POST /hold` to `SleepHold.hold(now:)` and reply `Held until HH:mm` in the Mac's local time, with ` tomorrow` when the end is on the next local day. Other paths get 404; `/hold` with another method gets 405. Every reply carries the contract's headers and then closes.
+  - `start()` binds a non-blocking BSD socket to that address and the port and serves it with Dispatch read sources (research.md "Listening for requests"). While no address is found it tries again every 5 seconds; when the listener fails it binds again, leaving the hold untouched.
+  - Each connection: close without reply when the peer is outside `100.64.0.0/10`. Otherwise read until the end of the headers, at most 8 KB and 5 seconds, else close without reply. Route `POST /hold` to `SleepHold.hold(now:)` and reply `Held until HH:mm` in the Mac's local time, with ` tomorrow` when the end is on the next local day. Other paths get 404; `/hold` with another method gets 405. Every reply carries the contract's headers and then closes.
   - Expose the bound port for tests that ask for an ephemeral one.
   - Make T007 and T008 pass.
-- [ ] T010 [US1] Make the `insomnimac` target depend on `InsomnimacCore` in `Package.swift`, and wire `Sources/insomnimac/main.swift`: a `SleepHold(limit: 8 * 60 * 60)` handed to `TailnetListener(port: 8463, bindAddress: TailnetListener.tailscaleAddress)`, started, then `dispatchMain()`
+- [x] T010 [US1] Make the `insomnimac` target depend on `InsomnimacCore` in `Package.swift`, and wire `Sources/insomnimac/main.swift`: a `SleepHold(limit: 8 * 60 * 60)` handed to `TailnetListener(port: 8463, bindAddress: TailnetListener.tailscaleAddress)`, started, then `dispatchMain()`
 
 **Checkpoint**: The Independent Test above passes from the iPad.
 

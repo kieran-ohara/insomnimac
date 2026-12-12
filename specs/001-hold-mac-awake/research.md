@@ -86,8 +86,8 @@ to run there).
 
 ## Listening for requests
 
-**Decision**: Network.framework's `NWListener`, with a minimal reader for the
-request line of an HTTP/1.1 request. No package dependencies.
+**Decision**: A BSD socket served with Dispatch read sources, with a minimal
+reader for the request line of an HTTP/1.1 request. No package dependencies.
 
 **Rationale**: The contract has two requests with no body. Reading up to the
 end of the headers, taking the method and path from the first line and
@@ -96,17 +96,24 @@ Hummingbird or SwiftNIO brings a large tree to serve two routes. Reads are
 capped in size and time so a stalled or oversized request is dropped rather
 than held open.
 
+Network.framework's `NWListener` was tried first. It cannot serve a
+connection the Mac makes to its own Tailscale address: the connection reaches
+the listener, then fails with "Address already in use" (listener bound to the
+address) or never leaves `preparing` (listener on every address). Loopback and
+the LAN address work, and a BSD socket bound to the Tailscale address accepts
+the same connection. A listener that cannot be reached from its own Mac
+cannot be tested against the real Tailscale address, so the socket is used.
+
 **Alternatives considered**: Hummingbird (a well-tested HTTP stack, at the
-cost of the NIO dependency tree for two routes); BSD sockets (Network.framework
-does the same with less code).
+cost of the NIO dependency tree for two routes); `NWListener` (see above).
 
 ## Reaching only the tailnet
 
 **Decision**: Bind the listener to the Mac's Tailscale IPv4 address, found by
 looking through the Mac's network interfaces for an address in Tailscale's
 range, `100.64.0.0/10`. Also refuse, by closing without a reply, any
-connection whose remote address is outside Tailscale's ranges
-(`100.64.0.0/10`, `fd7a:115c:a1e0::/48`).
+connection whose remote address is outside Tailscale's IPv4 range,
+`100.64.0.0/10`. Only an IPv4 socket is bound, so no IPv6 peer can connect.
 
 **Rationale**: Binding to the Tailscale address keeps the listener off the
 local network's address and off the internet. It is not enough on its own:
@@ -169,11 +176,13 @@ bundle, more than a background binary needs).
 ## Testing
 
 **Decision**: Swift Testing, run by `swift test`, in a test target of the
-package.
+package, from the `swift-testing` package pinned to the toolchain's release.
 
 **Rationale**: The project has no code yet, so there is no existing setup to
-match. Swift Testing ships with the installed Swift 6.2 toolchain and needs no
-dependency. Tests exercise the real technology: the hold tests take real
+match. The copy of Swift Testing in Apple's Command Line Tools cannot be
+imported alongside Foundation (`no such module '_Testing_Foundation'`), and
+the Command Line Tools have no XCTest, so a machine without Xcode needs the
+package. Tests exercise the real technology: the hold tests take real
 power assertions and read them back with `IOPMCopyAssertionsByProcess`; the
 listener tests open real connections to a listener bound on the development
 Mac's own Tailscale address, so they need Tailscale running there. A short
