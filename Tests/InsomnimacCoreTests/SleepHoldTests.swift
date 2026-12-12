@@ -73,6 +73,38 @@ extension PowerAssertionTests {
             #expect(assertionsHeldByThisProcess().isEmpty)
         }
 
+        @Test func heldUntilIsTheEndOfTheHoldInForce() throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let sleepHold = SleepHold(limit: 60)
+            #expect(sleepHold.heldUntil() == nil)
+
+            _ = try sleepHold.hold(now: Date(timeIntervalSince1970: 1_800_000_000))
+            #expect(sleepHold.heldUntil() == Date(timeIntervalSince1970: 1_800_000_060))
+
+            _ = try sleepHold.hold(now: Date(timeIntervalSince1970: 1_800_000_030))
+            #expect(sleepHold.heldUntil() == Date(timeIntervalSince1970: 1_800_000_090))
+
+            _ = sleepHold.release()
+            #expect(sleepHold.heldUntil() == nil)
+        }
+
+        @Test func heldUntilIsNothingOnceAForgottenHoldHasEnded() async throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let sleepHold = SleepHold(limit: 2)
+            _ = try sleepHold.hold(now: Date())
+
+            var idleSleepHeld = true
+            for _ in 0..<50 where idleSleepHeld {
+                try await Task.sleep(for: .milliseconds(100))
+                idleSleepHeld = assertionsHeldByThisProcess().contains { $0.type == "PreventUserIdleSystemSleep" }
+            }
+
+            #expect(!idleSleepHeld)
+            #expect(sleepHold.heldUntil() == nil)
+        }
+
         @Test func aSecondReleaseFindsNoHold() throws {
             releaseEveryAssertionHeldByThisProcess()
             defer { releaseEveryAssertionHeldByThisProcess() }

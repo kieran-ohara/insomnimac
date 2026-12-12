@@ -33,12 +33,14 @@ flowchart LR
   `nil` otherwise. `release()` uses the same assertion check it already has.
 - **The `Held until …` wording** moves out of `TailnetListener` into one
   internal place both the listener and the icon use, so the two cannot drift.
-- **`HoldStatusItem`** (in `InsomnimacCore`, using AppKit) owns the menu bar
-  item. It takes a `SleepHold`, asks it once a second on the main thread and
-  sets the image, its accessibility description and the menu line per the
-  contract when the answer changes.
+- **`HoldStatusItem`** (in `InsomnimacCore`, using AppKit) draws into a menu
+  bar item it is given; whoever makes the item owns it. It takes a
+  `SleepHold`, asks it once a second on the main thread and sets the image,
+  its accessibility description and the menu line per the contract when the
+  answer changes.
 - **The executable** becomes an accessory `NSApplication`: it starts the
-  listener as before, makes a `HoldStatusItem` on the same `SleepHold`,
+  listener as before, makes a menu bar item and a `HoldStatusItem` drawing
+  into it on the same `SleepHold`,
   declares a user-initiated activity that allows idle sleep, and runs the
   AppKit run loop.
 

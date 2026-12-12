@@ -3,8 +3,15 @@ import IOKit.pwr_mgt
 import Synchronization
 
 public final class SleepHold: Sendable {
+    private struct Held {
+        let assertion: IOPMAssertionID
+        // For display only: whether the hold is in force comes from the
+        // assertion, which power management ends on elapsed time.
+        let endsAt: Date
+    }
+
     private struct State {
-        var held: IOPMAssertionID?
+        var held: Held?
         var userActivity: IOPMAssertionID = 0
     }
 
@@ -18,6 +25,7 @@ public final class SleepHold: Sendable {
     public struct Refused: Error {}
 
     public func hold(now: Date) throws -> Date {
+        let endsAt = now.addingTimeInterval(limit)
         try state.withLock { state in
             // An idle-sleep assertion has no effect in dark wake, which is
             // where a Wake-on-LAN packet leaves the Mac; declaring user
@@ -30,15 +38,24 @@ public final class SleepHold: Sendable {
             guard activity == kIOReturnSuccess, let assertion = takeIdleSleepAssertion() else {
                 throw Refused()
             }
-            let previous = state.held
-            state.held = assertion
+            let previous = state.held?.assertion
+            state.held = Held(assertion: assertion, endsAt: endsAt)
             if let previous {
                 // Fails harmlessly when power management has already
                 // released it at its timeout.
                 IOPMAssertionRelease(previous)
             }
         }
-        return now.addingTimeInterval(limit)
+        return endsAt
+    }
+
+    public func heldUntil() -> Date? {
+        state.withLock { state in
+            guard let held = state.held, Self.exists(held.assertion) else {
+                return nil
+            }
+            return held.endsAt
+        }
     }
 
     public func release() -> Bool {
@@ -46,10 +63,8 @@ public final class SleepHold: Sendable {
             guard let held = state.held else {
                 return false
             }
-            // Power management ends the assertion on elapsed time, so whether
-            // it still exists, not the wall clock, says if the hold is in force.
-            let wasInForce = IOPMAssertionCopyProperties(held) != nil
-            IOPMAssertionRelease(held)
+            let wasInForce = Self.exists(held.assertion)
+            IOPMAssertionRelease(held.assertion)
             // Left in place, the declared activity keeps the Mac awake until
             // the display-sleep time runs out.
             IOPMAssertionRelease(state.userActivity)
@@ -57,6 +72,10 @@ public final class SleepHold: Sendable {
             state.userActivity = 0
             return wasInForce
         }
+    }
+
+    private static func exists(_ assertion: IOPMAssertionID) -> Bool {
+        IOPMAssertionCopyProperties(assertion) != nil
     }
 
     private func takeIdleSleepAssertion() -> IOPMAssertionID? {

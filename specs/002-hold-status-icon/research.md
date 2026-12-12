@@ -48,7 +48,7 @@ still exists is how the first feature already decides whether a hold is in
 force. Once a second meets the 2-second requirement (SC-002) at the cost of
 one IOKit lookup a second.
 
-The end time is kept again, for display only. Whether a hold is in force
+The end time is kept for display only. Whether a hold is in force
 still comes from the assertion, never from the clock.
 
 **Alternatives considered**: `SleepHold` notifying observers on hold and
@@ -66,7 +66,8 @@ Nap, which can delay its timers and its listener when it has no visible
 window. The activity keeps it responsive while still allowing idle sleep, so
 it does not hold the Mac awake by itself. Whether App Nap would delay a
 menu-bar-only process has not been observed; the activity is cheap
-insurance (quickstart).
+insurance (quickstart). With no hold, `pmset -g assertions` lists nothing
+for the process, so the activity takes no sleep assertion of its own.
 
 ## Clicking the icon
 
@@ -84,6 +85,7 @@ assertions, as before. The status item is tested by making it in the test
 process and reading its image's accessibility description and its menu line
 after a hold, a release and an expiry.
 
-**Rationale**: The probe made a status item from a plain binary in the
-user's session; the test process runs in the same session. If it cannot,
-the item's tests are dropped and the quickstart covers it.
+**Rationale**: The test process runs in the user's session and makes status
+items as the plain binary does, so the item is tested directly. Each test
+makes its own `NSStatusBar` item and hands it to `HoldStatusItem`, which
+draws into the item it is given; the executable hands it one too.
