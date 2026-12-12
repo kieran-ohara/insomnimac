@@ -21,13 +21,15 @@ plutil -replace StandardErrorPath -string "$HOME/Library/Logs/insomnimac.log" ~/
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
 ```
 
-It now starts at every login. To update it, build again, copy the binary in
-place and restart it:
+It now starts at every login. To update it, build again, stop it, copy the
+binary in place and start it again. Copying over the binary while it runs can
+get the running copy killed for an invalid code signature.
 
 ```sh
 make
+launchctl bootout gui/$(id -u)/me.kieranohara.insomnimac
 cp .build/release/insomnimac ~/.local/bin/
-launchctl kickstart -k gui/$(id -u)/me.kieranohara.insomnimac
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
 ```
 
 `pmset -g assertions` shows the hold while one is in force.
