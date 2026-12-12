@@ -115,8 +115,8 @@ otherwise runs tests in parallel, across suites as well as within them.
 
 **Purpose**: The listener starts by itself when the user logs in (FR-005, User Story 1 scenario 3), and the README describes what was built.
 
-- [ ] T017 [P] Create `launchd/insomnimac.plist`: a launch agent with label `insomnimac`, `ProgramArguments` giving the binary's absolute path as `/Users/USERNAME/.local/bin/insomnimac` for the user to edit (launchd does not expand `~`), `RunAtLoad` and `KeepAlive` true, and `StandardErrorPath` under `~/Library/Logs/`
-- [ ] T018 [P] Update `README.md`: answer the "Open questions" (8-hour hold; hold and release reply with when the hold ends; being on the tailnet is enough; built with `make`, loaded by hand as a launch agent) and replace that section with how to build, put the binary and `launchd/insomnimac.plist` in place, load it with `launchctl bootstrap gui/$(id -u)`, and set up the two Shortcuts per quickstart.md
+- [x] T017 [P] Create `launchd/insomnimac.plist`: a launch agent with label `insomnimac`, `ProgramArguments` giving the binary's absolute path as `/Users/USERNAME/.local/bin/insomnimac` and `StandardErrorPath` as `/Users/USERNAME/Library/Logs/insomnimac.log` (launchd does not expand `~`), `RunAtLoad` and `KeepAlive` true
+- [x] T018 [P] Update `README.md`: give the hold's 8-hour limit, and add how to build, put the binary and `launchd/insomnimac.plist` in place with `USERNAME` filled in, load it with `launchctl bootstrap gui/$(id -u)`, update it, and set up the two Shortcuts per quickstart.md
 - [ ] T019 Check the Mac mini per quickstart.md: the application firewall and Local Network prompts, and the power log showing `DarkWake` due to `Enet.MagicPacket` then `DarkWake to FullWake` after a hold. Record anything that contradicts research.md in research.md.
 
 ---
