@@ -112,11 +112,14 @@ public final class TailnetListener: Sendable {
     }
 
     private func answer(method: Substring, path: Substring) -> Data {
-        guard path == "/hold" else {
+        guard path == "/hold" || path == "/release" else {
             return Self.response(404, "Not Found")
         }
         guard method == "POST" else {
             return Self.response(405, "Method Not Allowed")
+        }
+        if path == "/release" {
+            return Self.response(200, "OK", body: sleepHold.release() ? "Released" : "No hold")
         }
         let now = Date()
         guard let endsAt = try? sleepHold.hold(now: now) else {

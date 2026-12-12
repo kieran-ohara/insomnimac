@@ -34,5 +34,35 @@ extension PowerAssertionTests {
             #expect(second.count == 1)
             #expect(second.first?.id != first.first?.id)
         }
+
+        @Test func releaseEndsTheHoldAndTheDeclaredActivity() throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let sleepHold = SleepHold(limit: 60)
+            _ = try sleepHold.hold(now: Date(timeIntervalSince1970: 1_800_000_000))
+
+            let wasHeld = sleepHold.release()
+
+            #expect(wasHeld)
+            #expect(assertionsHeldByThisProcess().isEmpty)
+        }
+
+        @Test func releaseWithNoHoldSaysSo() {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let sleepHold = SleepHold(limit: 60)
+
+            #expect(sleepHold.release() == false)
+        }
+
+        @Test func aSecondReleaseFindsNoHold() throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let sleepHold = SleepHold(limit: 60)
+            _ = try sleepHold.hold(now: Date(timeIntervalSince1970: 1_800_000_000))
+            _ = sleepHold.release()
+
+            #expect(sleepHold.release() == false)
+        }
     }
 }

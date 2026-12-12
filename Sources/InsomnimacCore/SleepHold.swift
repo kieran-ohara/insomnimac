@@ -47,6 +47,21 @@ public final class SleepHold: Sendable {
         return endsAt
     }
 
+    public func release() -> Bool {
+        state.withLock { state in
+            guard let held = state.held else {
+                return false
+            }
+            IOPMAssertionRelease(held.assertion)
+            // Left in place, the declared activity keeps the Mac awake until
+            // the display-sleep time runs out.
+            IOPMAssertionRelease(state.userActivity)
+            state.held = nil
+            state.userActivity = 0
+            return true
+        }
+    }
+
     private func takeIdleSleepAssertion() -> IOPMAssertionID? {
         let properties: [String: Any] = [
             kIOPMAssertionTypeKey: kIOPMAssertPreventUserIdleSystemSleep,

@@ -54,6 +54,48 @@ extension PowerAssertionTests {
             #expect(!assertionsHeldByThisProcess().contains { $0.type == "PreventUserIdleSystemSleep" })
         }
 
+        @Test func aReleaseAfterAHoldSaysReleased() async throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let tailnet = try #require(TailnetAddress.current())
+            let listener = TailnetListener(sleepHold: SleepHold(limit: 60), port: 0, bindAddress: { tailnet })
+            listener.start()
+            let port = try await boundPort(of: listener)
+            _ = try await send("POST", "http://\(tailnet.ipv4):\(port)/hold")
+
+            let (body, response) = try await send("POST", "http://\(tailnet.ipv4):\(port)/release")
+
+            #expect(response.statusCode == 200)
+            #expect(body == "Released")
+        }
+
+        @Test func aReleaseWithNoHoldSaysNoHold() async throws {
+            let tailnet = try #require(TailnetAddress.current())
+            let listener = TailnetListener(sleepHold: SleepHold(limit: 60), port: 0, bindAddress: { tailnet })
+            listener.start()
+            let port = try await boundPort(of: listener)
+
+            let (body, response) = try await send("POST", "http://\(tailnet.ipv4):\(port)/release")
+
+            #expect(response.statusCode == 200)
+            #expect(body == "No hold")
+        }
+
+        @Test func aReleaseByAnotherMethodIsTurnedAwayAndKeepsTheHold() async throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let tailnet = try #require(TailnetAddress.current())
+            let listener = TailnetListener(sleepHold: SleepHold(limit: 60), port: 0, bindAddress: { tailnet })
+            listener.start()
+            let port = try await boundPort(of: listener)
+            _ = try await send("POST", "http://\(tailnet.ipv4):\(port)/hold")
+
+            let (_, response) = try await send("GET", "http://\(tailnet.ipv4):\(port)/release")
+
+            #expect(response.statusCode == 405)
+            #expect(assertionsHeldByThisProcess().contains { $0.type == "PreventUserIdleSystemSleep" })
+        }
+
         @Test func aRequestThatIsNotHTTP1_1IsClosedWithoutAReply() async throws {
             releaseEveryAssertionHeldByThisProcess()
             defer { releaseEveryAssertionHeldByThisProcess() }

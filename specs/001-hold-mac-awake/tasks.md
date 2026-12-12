@@ -81,13 +81,13 @@ otherwise runs tests in parallel, across suites as well as within them.
 
 ### Tests for User Story 2
 
-- [ ] T011 [US2] In `Tests/InsomnimacCoreTests/SleepHoldTests.swift`, test that `release()` after a hold returns `true` and leaves this process with no `PreventUserIdleSystemSleep` assertion, and that `release()` with no hold returns `false`
-- [ ] T012 [US2] In `Tests/InsomnimacCoreTests/TailnetListenerTests.swift`, test that `POST /release` replies 200 `Released` after a `POST /hold` and 200 `No hold` with none, and that `GET /release` replies 405
+- [x] T011 [US2] In `Tests/InsomnimacCoreTests/SleepHoldTests.swift`, test that `release()` after a hold returns `true` and leaves this process with no `PreventUserIdleSystemSleep` assertion, and that `release()` with no hold returns `false`
+- [x] T012 [US2] In `Tests/InsomnimacCoreTests/TailnetListenerTests.swift`, test that `POST /release` replies 200 `Released` after a `POST /hold` and 200 `No hold` with none, and that `GET /release` replies 405
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] Add `release() -> Bool` to `SleepHold` in `Sources/InsomnimacCore/SleepHold.swift`: release the assertion with `IOPMAssertionRelease`, clear the end time, and return whether a hold was in force. Make T011 pass.
-- [ ] T014 [US2] Route `POST /release` in `Sources/InsomnimacCore/TailnetListener.swift` to `SleepHold.release()`, replying `Released` or `No hold`. Make T012 pass.
+- [x] T013 [US2] Add `release() -> Bool` to `SleepHold` in `Sources/InsomnimacCore/SleepHold.swift`: release the assertion and the declared user activity with `IOPMAssertionRelease` (left in place, the activity keeps the Mac awake until the display-sleep time runs out), clear the end time, and return whether a hold was in force. Make T011 pass.
+- [x] T014 [US2] Route `POST /release` in `Sources/InsomnimacCore/TailnetListener.swift` to `SleepHold.release()`, replying `Released` or `No hold`. Make T012 pass.
 
 **Checkpoint**: Hold then release from the iPad; the Mac sleeps after its idle time.
 
