@@ -84,7 +84,7 @@ Tests/
     ├── SleepHoldTests.swift
     └── TailnetListenerTests.swift
 launchd/
-└── insomnimac.plist     # launch agent property list
+└── me.kieranohara.insomnimac.plist  # launch agent property list
 Makefile
 ```
 

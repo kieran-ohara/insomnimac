@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>insomnimac</string>
+	<string>me.kieranohara.insomnimac</string>
 	<key>ProgramArguments</key>
 	<array>
 		<string>/Users/USERNAME/.local/bin/insomnimac</string>

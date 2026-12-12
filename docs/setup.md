@@ -15,10 +15,10 @@ your home folder:
 ```sh
 mkdir -p ~/.local/bin ~/Library/LaunchAgents ~/Library/Logs
 cp .build/release/insomnimac ~/.local/bin/
-cp launchd/insomnimac.plist ~/Library/LaunchAgents/
-plutil -replace ProgramArguments.0 -string "$HOME/.local/bin/insomnimac" ~/Library/LaunchAgents/insomnimac.plist
-plutil -replace StandardErrorPath -string "$HOME/Library/Logs/insomnimac.log" ~/Library/LaunchAgents/insomnimac.plist
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/insomnimac.plist
+cp launchd/me.kieranohara.insomnimac.plist ~/Library/LaunchAgents/
+plutil -replace ProgramArguments.0 -string "$HOME/.local/bin/insomnimac" ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
+plutil -replace StandardErrorPath -string "$HOME/Library/Logs/insomnimac.log" ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/me.kieranohara.insomnimac.plist
 ```
 
 It now starts at every login. To update it, build again, copy the binary in
@@ -27,7 +27,7 @@ place and restart it:
 ```sh
 make
 cp .build/release/insomnimac ~/.local/bin/
-launchctl kickstart -k gui/$(id -u)/insomnimac
+launchctl kickstart -k gui/$(id -u)/me.kieranohara.insomnimac
 ```
 
 `pmset -g assertions` shows the hold while one is in force.
