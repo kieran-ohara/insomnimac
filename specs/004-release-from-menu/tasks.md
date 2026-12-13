@@ -33,7 +33,7 @@ no setup or foundational phase.
 
 ### Tests for User Story 1
 
-- [ ] T001 [US1] In `Tests/InsomnimacCoreTests/HoldStatusItemTests.swift`, test the `Release Hold` item, finding it by title among the menu's items:
+- [x] T001 [US1] In `Tests/InsomnimacCoreTests/HoldStatusItemTests.swift`, test the `Release Hold` item, finding it by title among the menu's items:
   - With no hold, after `menuWillOpen`, the only item not hidden is the `No hold` line.
   - Within 2 seconds of `hold(now: Date())`, without opening the menu, `Release Hold` is shown and enabled, below the `Held until …` line.
   - Choosing it with `menu.performActionForItem(at:)` leaves `sleepHold.status()` as `.off`, and within 2 seconds the icon reads `No hold` and the item is hidden.
@@ -42,7 +42,7 @@ no setup or foundational phase.
 
 ### Implementation for User Story 1
 
-- [ ] T002 [US1] In `Sources/InsomnimacCore/HoldStatusItem.swift`, add a `Release Hold` `NSMenuItem` after the line, targeting the `HoldStatusItem`, whose action calls `sleepHold.release()`. Wherever a status is shown (on a change from the watch and in `menuWillOpen`), hide the item unless the status is `.on`. Add the `Release Hold` title to `Sources/InsomnimacCore/HoldWording.swift`. Make T001 pass.
+- [x] T002 [US1] In `Sources/InsomnimacCore/HoldStatusItem.swift`, add a `Release Hold` `NSMenuItem` after the line, targeting the `HoldStatusItem`, whose action calls `sleepHold.release()`. Wherever a status is shown (on a change from the watch and in `menuWillOpen`), hide the item unless the status is `.on`. Add the `Release Hold` title to `Sources/InsomnimacCore/HoldWording.swift`. Make T001 pass.
 
 **Checkpoint**: `make test` passes.
 

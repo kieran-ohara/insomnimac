@@ -35,7 +35,7 @@ extension PowerAssertionTests {
             defer { NSStatusBar.system.removeStatusItem(statusItem) }
             let watch = HoldWatch(sleepHold: sleepHold)
             let item = HoldStatusItem(statusItem: statusItem, sleepHold: sleepHold, watch: watch)
-            #expect(statusItem.menu?.items.count == 1)
+            #expect(statusItem.menu?.items.filter { !$0.isHidden }.count == 1)
             #expect(statusItem.menu?.items.first?.isEnabled == false)
             #expect(menuLine(of: statusItem) == "No hold")
 
@@ -76,6 +76,53 @@ extension PowerAssertionTests {
             withExtendedLifetime((item, watch)) {}
         }
 
+        @Test func releaseHoldIsOfferedWhileAHoldIsOnAndEndsIt() async throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let sleepHold = SleepHold(limit: 60)
+            let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            defer { NSStatusBar.system.removeStatusItem(statusItem) }
+            let watch = HoldWatch(sleepHold: sleepHold)
+            let item = HoldStatusItem(statusItem: statusItem, sleepHold: sleepHold, watch: watch)
+            let posted = RecordedNotifications()
+            let notifier = HoldNotifier(watch: watch, notifications: posted)
+            let menu = try #require(statusItem.menu)
+            menu.delegate?.menuWillOpen?(menu)
+            #expect(menu.items.filter { !$0.isHidden }.map(\.title) == ["No hold"])
+
+            _ = try sleepHold.hold(now: Date())
+            #expect(try await becomesTrue(within: .seconds(2)) { releaseHold(in: menu)?.isHidden == false })
+            let release = try #require(releaseHold(in: menu))
+            #expect(release.isEnabled)
+            #expect(menu.index(of: release) == 1)
+
+            menu.performActionForItem(at: menu.index(of: release))
+            #expect(sleepHold.status() == .off)
+            #expect(try await becomes("No hold", within: .seconds(2)) { icon(of: statusItem) })
+            #expect(release.isHidden)
+            #expect(posted.titles.last == "Hold released")
+            withExtendedLifetime((item, watch, notifier)) {}
+        }
+
+        @Test func releaseHoldIsHiddenOnceAHoldHasRunOut() async throws {
+            releaseEveryAssertionHeldByThisProcess()
+            defer { releaseEveryAssertionHeldByThisProcess() }
+            let sleepHold = SleepHold(limit: 2)
+            let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            defer { NSStatusBar.system.removeStatusItem(statusItem) }
+            let watch = HoldWatch(sleepHold: sleepHold)
+            let item = HoldStatusItem(statusItem: statusItem, sleepHold: sleepHold, watch: watch)
+            let menu = try #require(statusItem.menu)
+            _ = try sleepHold.hold(now: Date())
+            #expect(try await becomesTrue(within: .seconds(2)) { releaseHold(in: menu)?.isHidden == false })
+
+            #expect(try await becomesTrue(within: .seconds(5)) { sleepHold.status() == .ranOut })
+            menu.delegate?.menuWillOpen?(menu)
+
+            #expect(releaseHold(in: menu)?.isHidden == true)
+            withExtendedLifetime((item, watch)) {}
+        }
+
         @Test func theIconTurnsOffWhenAForgottenHoldEnds() async throws {
             releaseEveryAssertionHeldByThisProcess()
             defer { releaseEveryAssertionHeldByThisProcess() }
@@ -96,6 +143,20 @@ extension PowerAssertionTests {
 @MainActor
 private func icon(of statusItem: NSStatusItem) -> String? {
     statusItem.button?.image?.accessibilityDescription
+}
+
+@MainActor
+private final class RecordedNotifications: Notifications {
+    var titles: [String] = []
+
+    func post(title: String, body: String) {
+        titles.append(title)
+    }
+}
+
+@MainActor
+private func releaseHold(in menu: NSMenu) -> NSMenuItem? {
+    menu.items.first { $0.title == "Release Hold" }
 }
 
 @MainActor

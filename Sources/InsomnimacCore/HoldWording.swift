@@ -3,6 +3,7 @@ import Foundation
 enum HoldWording {
     static let noHold = "No hold"
     static let released = "Released"
+    static let releaseHold = "Release Hold"
     static let holdStarted = "Hold started"
     static let holdRenewed = "Hold renewed"
     static let holdReleased = "Hold released"
