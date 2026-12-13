@@ -84,6 +84,15 @@ Mac mini is on Ethernet.
 `kIOPMAssertNetworkClientActive` (apps the user drives remotely are not known
 to run there).
 
+**Observed on the Mac mini (2026-12-12)**: after a Wake-on-LAN packet and a
+hold from the iPad, the power log showed two Ethernet dark wakes of about 10
+seconds each, logged as `Enet.TCPData` rather than `Enet.MagicPacket`, and
+then `DarkWake to FullWake … due to HID Activity` in the same second the hold
+was taken. So the Mac came up in dark wake as expected, and the hold's
+declared remote activity brought it to full wake and lit the display, which
+the header had left open. Which wake the packet caused, if either, the log
+does not say.
+
 ## Listening for requests
 
 **Decision**: A BSD socket served with Dispatch read sources, with a minimal

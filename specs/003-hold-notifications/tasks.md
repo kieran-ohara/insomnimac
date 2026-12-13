@@ -62,7 +62,7 @@ main thread are `@MainActor`.
 
 There is nothing to build for User Story 2: the app bundle `make` already builds is what lists insomnimac in macOS's notification settings.
 
-- [ ] T010 [US2] On the Mac mini, per quickstart.md and `docs/setup.md`: update the app, allow notifications when macOS asks, and check insomnimac is listed in System Settings > Notifications; hold, renew and release from the iPad and see each notification; turn insomnimac's notifications off there and see a hold pass silently, then on again; rebuild and update, and note whether macOS asks again. Record anything that contradicts research.md in research.md.
+- [x] T010 [US2] On the Mac mini, per quickstart.md and `docs/setup.md`: update the app, allow notifications when macOS asks, and check insomnimac is listed in System Settings > Notifications; hold, renew and release from the iPad and see each notification; turn insomnimac's notifications off there and see a hold pass silently, then on again; rebuild and update, and note whether macOS asks again. Record anything that contradicts research.md in research.md.
 
 ---
 

@@ -117,7 +117,7 @@ otherwise runs tests in parallel, across suites as well as within them.
 
 - [x] T017 [P] Create `launchd/me.kieranohara.insomnimac.plist`: a launch agent with label `me.kieranohara.insomnimac`, `ProgramArguments` giving the binary's absolute path as `/Users/USERNAME/.local/bin/insomnimac` and `StandardErrorPath` as `/Users/USERNAME/Library/Logs/insomnimac.log` (launchd does not expand `~`), `RunAtLoad` and `KeepAlive` true
 - [x] T018 [P] Give the hold's 8-hour limit in the Design section of `README.md`, which ends at Design. In `docs/setup.md`, say how to build, create `~/.local/bin`, `~/Library/LaunchAgents` and `~/Library/Logs`, put the binary and `launchd/me.kieranohara.insomnimac.plist` in place with its two paths set under `$HOME` by `plutil -replace`, load it with `launchctl bootstrap gui/$(id -u)`, update it, and set up the two Shortcuts per quickstart.md
-- [ ] T019 Check the Mac mini per quickstart.md: the application firewall and Local Network prompts, and the power log showing `DarkWake` due to `Enet.MagicPacket` then `DarkWake to FullWake` after a hold. Record anything that contradicts research.md in research.md.
+- [x] T019 Check the Mac mini per quickstart.md: the application firewall and Local Network prompts, and the power log showing `DarkWake` due to `Enet.MagicPacket` then `DarkWake to FullWake` after a hold. Record anything that contradicts research.md in research.md.
 
 ---
 

@@ -69,7 +69,7 @@ or foundational phase.
 
 ## Phase 3: On the Mac mini
 
-- [ ] T009 Build, update the installed agent per `docs/setup.md` ("To update it"), and check per quickstart.md: the icon follows holds and releases from the iPad within 2 seconds after the Mac has been idle for several minutes (App Nap). Record anything that contradicts research.md in research.md.
+- [x] T009 Build, update the installed agent per `docs/setup.md` ("To update it"), and check per quickstart.md: the icon follows holds and releases from the iPad within 2 seconds after the Mac has been idle for several minutes (App Nap). Record anything that contradicts research.md in research.md.
 
 ---
 
