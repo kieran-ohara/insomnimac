@@ -50,7 +50,7 @@ no setup or foundational phase.
 
 ## Phase 2: On the Mac mini
 
-- [ ] T003 Build and update the installed app per `docs/setup.md`, hold from the iPad, and release from the icon's menu: the icon turns off and `Hold released` appears.
+- [x] T003 Build and update the installed app per `docs/setup.md`, hold from the iPad, and release from the icon's menu: the icon turns off and `Hold released` appears.
 
 ---
 
